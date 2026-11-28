@@ -180,6 +180,16 @@ The key is pasted into the page for each scan and never saved.
 
 Every scope is read-only. If one is missing, the scan skips that object or check and says so in the report. HubSpot's segments API accepts `crm.lists.read` or `crm.segments.read`; its scopes list names only `crm.lists.read`, so that's the one to tick. A key made before the segment checks existed lacks it, and the scan skips the Segments category with a note.
 
+### Desktop app
+
+The same app also runs as a desktop window (Electron), with no browser or terminal needed once installed. It starts the app's server on a random port on `127.0.0.1`, reachable only from your machine, and opens it in a window. Scans, the full duplicate scan and exports work as with `npm run dev`; HubSpot record links open in your browser.
+
+- `npm run desktop` builds the server and opens the app.
+- `npm run desktop:dist` builds a Windows installer in `dist-desktop/` (about 120 MB). Run it on a Mac or Linux machine with `npx electron-builder --mac` or `--linux` after `npm run desktop:build`; each platform must be built on that platform. Installers aren't code-signed, so Windows SmartScreen and macOS Gatekeeper warn on first launch.
+- `npm run desktop:dev` opens the window on a running `npm run dev` for hot reload.
+
+`npm run desktop:build` builds with `output: "standalone"` (only when `NEXT_STANDALONE=1`, so web and Vercel builds are unchanged) and copies `public/` and `.next/static` next to the server.
+
 ### Deploying your own copy
 
 Live scanning is on by default, except on Vercel: the app turns it off when Vercel's automatic `VERCEL` environment variable is present, which is how the public demo shows the sample only, refuses keys and needs no setting. To accept keys on your own Vercel deployment, add the environment variable `ENABLE_LIVE_SCAN=true` and redeploy (the home page reads the setting at build time; the scan endpoint checks it on every request). `ENABLE_LIVE_SCAN=false` turns scanning off anywhere. The full duplicate scan stays off on Vercel either way, since it runs longer than a function may. The `VERCEL` variable is only set when the project's **Enable access to System Environment Variables** setting is on, which is the default; `npm run check:deploy -- <url>` confirms a deployment refuses keys.

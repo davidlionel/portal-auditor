@@ -2,6 +2,9 @@
   "name": "portal-auditor",
   "version": "0.1.0",
   "private": true,
+  "description": "Scans a HubSpot portal for data and configuration problems.",
+  "author": "David Anthony",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -14,7 +17,11 @@
     "check:deploy": "tsx tests/prod/deployed.ts",
     "check:hubspot-docs": "tsx scripts/check-hubspot-sources.ts",
     "bench:dedupe": "tsx --expose-gc tests/scale/dedupe-memory.ts",
-    "test:full-scan": "tsx --expose-gc tests/scale/full-scan.ts"
+    "test:full-scan": "tsx --expose-gc tests/scale/full-scan.ts",
+    "desktop:build": "node scripts/build-desktop.mjs",
+    "desktop": "npm run desktop:build && electron .",
+    "desktop:dev": "electron electron/dev.cjs",
+    "desktop:dist": "npm run desktop:build && electron-builder --win"
   },
   "dependencies": {
     "@hubspot/api-client": "^14.0.1",
@@ -29,6 +36,8 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.3",
     "tsx": "^4.23.15",
@@ -40,5 +49,39 @@
   },
   "overrides": {
     "tldts-core": "7.4.18"
+  },
+  "build": {
+    "appId": "com.portalauditor.healthcheck",
+    "productName": "Health Check for HubSpot",
+    "directories": {
+      "output": "dist-desktop"
+    },
+    "files": [
+      "electron/**/*",
+      "package.json",
+      "!node_modules/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.business"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Office"
+    },
+    "afterPack": "scripts/desktop-after-pack.cjs"
   }
 }
